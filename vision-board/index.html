@@ -45,64 +45,114 @@ footer{margin-top:32px;font-size:.85rem;color:var(--mut);text-align:center}
 #support p{margin:0;flex:1 1 260px}
 #support[hidden]{display:none}
 @media print{#support,.noprint,button{display:none!important}body{background:#fff}*{print-color-adjust:exact}}
+html{scroll-behavior:smooth}
+header{text-align:center;padding:44px 20px;box-shadow:0 16px 40px color-mix(in srgb,var(--acc) 35%,transparent)}
+header h1{font-size:3rem;line-height:1.1}
+.lema{font-size:1.35rem;font-weight:700}
+.cta{background:#fff;color:#3b0764;border:0;font-weight:700;padding:14px 28px;border-radius:99px;margin-top:8px}
+.small{font-size:.8rem;opacity:.85}
+section,[data-step]{scroll-margin-top:12px}
+[data-step][hidden]{display:none}
+h2 b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--acc);color:var(--on,#fff);font-size:1rem;margin-right:6px}
+h2:has(b){border:0;padding:0}
+.next{width:100%;padding:14px;margin-top:14px;font-weight:700;border-radius:99px}
+.share,.premium{background:color-mix(in srgb,var(--acc) 12%,#fff);border:2px solid var(--acc);border-radius:18px;padding:18px;margin-top:28px}
+.share h2{margin-top:0}
+.premium input[type=email]{width:100%}
+.card label.ok{display:block;font-size:.85rem;margin:10px 0}
+#week{margin:0;padding-left:20px;font-size:1.1rem}
 </style>
 </head>
 <body>
 <main>
-  <header><h1 aria-label="FuturIA">Futur<span>IA</span></h1><p><strong>El futuro que imaginas empieza esta semana.</strong></p><p>Todo se guarda solo en este navegador.</p></header>
-  <div class="row noprint" style="margin-top:12px"><span>Mi color:</span><span class="row" id="colors"></span><input type="color" id="color" aria-label="Elegir otro color"></div>
+  <header>
+    <h1 aria-label="FuturIA">Futur<span>IA</span></h1>
+    <p class="lema">El futuro que imaginas empieza esta semana.</p>
+    <p>En 3 pasos sabrás qué área de tu vida atender y qué hacer primero.</p>
+    <a class="btn cta noprint" href="#p1">Empezar gratis</a>
+    <p class="small">Sin registro. Tu tablero se guarda solo en este navegador.</p>
+  </header>
 
-  <h2 class="noprint">Mi momento de vida</h2>
-  <p class="mut noprint">Marca todos los que apliquen. Las plantillas se ajustan a ti.</p>
-  <div class="row noprint" id="profiles"></div>
+  <section id="p1">
+    <h2><b>1</b> ¿Cómo está tu vida hoy?</h2>
+    <p class="mut">Mueve cada barra de 1 a 10.</p>
+    <div class="card"><svg id="wheel" viewBox="-180 -135 360 270" role="img" aria-label="Rueda de la vida"></svg><div id="areas"></div><p id="focus"></p></div>
+    <button class="primary next noprint" data-to="2">Siguiente: elegir mi meta</button>
+  </section>
 
-  <h2>Mi rueda de la vida</h2>
-  <p class="mut">Califica cada área de 1 a 10. Lo más bajo muestra dónde poner una meta.</p>
-  <div class="card"><svg id="wheel" viewBox="-180 -135 360 270" role="img" aria-label="Rueda de la vida"></svg><div id="areas"></div><p id="focus"></p></div>
+  <section id="p2" data-step="2">
+    <h2><b>2</b> Elige tu primera meta</h2>
+    <p class="mut noprint">Marca tu momento de vida y las ideas se ajustan a ti.</p>
+    <div class="row noprint" id="profiles"></div>
+    <div class="row noprint" style="margin-top:12px"><select id="tpl" aria-label="Plantilla de meta"></select><button class="primary" id="addGoal">Agregar meta</button></div>
+    <div class="grid" id="goals" style="margin-top:12px"></div>
+    <button class="primary next noprint" data-to="3">Siguiente: mi semana</button>
+    <p id="need" class="mut" role="status"></p>
+  </section>
 
-  <h2>Mi palabra del año</h2>
-  <input id="word" maxlength="30" aria-label="Palabra del año">
-  <div class="row noprint" id="words"></div>
+  <section id="p3" data-step="3">
+    <h2><b>3</b> Esto haces esta semana</h2>
+    <div class="card"><ul id="week"></ul></div>
+    <button class="primary next noprint" data-to="4">Completar mi tablero</button>
+  </section>
 
-  <h2>Mi foto-tablero</h2>
-  <p class="mut noprint">Sube tus fotos: sola/o, en pareja o en familia. Se muestran completas, sin recortar ni alterar rostros.</p>
-  <label class="btn primary noprint">Subir fotos<input type="file" id="addPhotos" accept="image/*" multiple hidden></label>
-  <div id="photos" style="margin-top:12px"></div>
+  <div data-step="4">
+    <section class="share noprint">
+      <h2>Comparte tu 2027</h2>
+      <p class="mut">Crea una imagen con tu palabra y tu rueda. No incluye tus fotos.</p>
+      <label><input type="checkbox" id="withGoal"> Incluir mi primera meta</label>
+      <p><button class="primary" id="share">Crear mi imagen</button></p>
+    </section>
 
-  <h2>Mis metas</h2>
-  <div class="row noprint"><select id="tpl" aria-label="Plantilla de meta"></select><button class="primary" id="addGoal">Agregar meta</button></div>
-  <div class="grid" id="goals" style="margin-top:12px"></div>
+    <h2>Mi palabra del año</h2>
+    <input id="word" maxlength="30" aria-label="Palabra del año" placeholder="Tu palabra">
+    <div class="row noprint" id="words"></div>
 
-  <h2>Esta semana</h2>
-  <ul id="week"></ul>
+    <h2>Mi foto-tablero</h2>
+    <p class="mut noprint">Sola/o, en pareja o en familia. Tus fotos se ven completas, sin alterar rostros.</p>
+    <label class="btn primary noprint">Subir fotos<input type="file" id="addPhotos" accept="image/*" multiple hidden></label>
+    <div id="photos" style="margin-top:12px"></div>
 
-  <h2>Mis hábitos</h2>
-  <div class="row noprint"><input id="habit" placeholder="Nuevo hábito" maxlength="60"><button id="addHabit">Agregar</button></div>
-  <div id="habits"></div>
+    <h2>Mis hábitos</h2>
+    <div class="row noprint"><input id="habit" placeholder="Nuevo hábito" maxlength="60"><button id="addHabit">Agregar</button></div>
+    <div id="habits"></div>
 
-  <h2>Mi revisión del mes</h2>
-  <div class="card"><select id="month" aria-label="Mes"></select>
-    <label>¿Qué logré?<textarea id="r0" rows="2"></textarea></label>
-    <label>¿Qué me frenó?<textarea id="r1" rows="2"></textarea></label>
-    <label>¿Qué cambio el próximo mes?<textarea id="r2" rows="2"></textarea></label>
-  </div>
+    <h2>Mi revisión del mes</h2>
+    <div class="card"><select id="month" aria-label="Mes"></select>
+      <label>¿Qué logré?<textarea id="r0" rows="2"></textarea></label>
+      <label>¿Qué me frenó?<textarea id="r1" rows="2"></textarea></label>
+      <label>¿Qué cambio el próximo mes?<textarea id="r2" rows="2"></textarea></label>
+    </div>
 
-  <h2 class="noprint">Mi tablero</h2>
-  <div class="row noprint">
-    <button onclick="print()">Imprimir o guardar PDF</button>
-    <button id="export">Descargar respaldo</button>
-    <label class="btn">Restaurar respaldo<input type="file" id="import" accept="application/json" hidden></label>
-    <button id="openSupport">Apoyar la plataforma</button>
+    <h2 class="noprint">Mi color y mi tablero</h2>
+    <div class="row noprint"><span class="row" id="colors"></span><input type="color" id="color" aria-label="Elegir otro color"></div>
+    <div class="row noprint" style="margin-top:12px">
+      <button onclick="print()">Imprimir o guardar PDF</button>
+      <button id="export">Descargar respaldo</button>
+      <label class="btn">Restaurar respaldo<input type="file" id="import" accept="application/json" hidden></label>
+      <button id="openSupport">Apoyar la plataforma</button>
+    </div>
+
+    <form class="card premium noprint" name="lista" method="POST" data-netlify="true" netlify-honeypot="web">
+      <input type="hidden" name="form-name" value="lista">
+      <input name="web" hidden tabindex="-1" autocomplete="off">
+      <h3>FuturIA Premium, próximamente</h3>
+      <p>Acompañamiento para que tus metas no se queden en enero. Déjanos tu correo y sé de las primeras personas en probarlo.</p>
+      <input type="email" name="correo" required placeholder="Tu correo" aria-label="Tu correo" maxlength="120">
+      <label class="ok"><input type="checkbox" name="acepto" required> Acepto recibir recordatorios semanales y noticias de FuturIA. Puedo darme de baja respondiendo el correo.</label>
+      <button class="primary">Lo quiero</button>
+      <p role="status"></p>
+    </form>
   </div>
 
   <h2 class="noprint">Buzón de sugerencias</h2>
-  <form class="card noprint" id="box" name="sugerencias" method="POST" data-netlify="true" netlify-honeypot="web">
+  <form class="card noprint" name="sugerencias" method="POST" data-netlify="true" netlify-honeypot="web">
     <input type="hidden" name="form-name" value="sugerencias">
     <input name="web" hidden tabindex="-1" autocomplete="off">
     <label>¿Qué cambiarías o agregarías?<textarea name="mensaje" rows="3" maxlength="1000" required></textarea></label>
     <p class="mut">No escribas datos personales. Tu tablero y tus fotos no se envían.</p>
     <button class="primary">Enviar sugerencia</button>
-    <p id="boxStatus" role="status"></p>
+    <p role="status"></p>
   </form>
   <footer>© 2026 FuturIA. Todos los derechos reservados.</footer>
 </main>
@@ -160,6 +210,7 @@ const clean = d => ({
     steps: arr(g?.steps).map(s => ({ t: txt(s?.t), done: !!s?.done })) })),
   habits: arr(d?.habits).map(h => ({ name: txt(h?.name), days: Array.from({length:7}, (_, i) => !!arr(h?.days)[i]) })),
   week: txt(d?.week),
+  step: Math.min(4, Math.max(1, Math.round(Number(d?.step)) || (arr(d?.goals).length ? 4 : 1))),
   color: /^#[0-9a-f]{6}$/i.test(d?.color) ? d.color : "#7c3aed",
   profiles: arr(d?.profiles).filter(x => typeof x === "string"),
   wheel: Object.fromEntries(CONTENIDO.areas.map(a => { const n = Math.round(Number(d?.wheel?.[a])); return [a, n >= 1 && n <= 10 ? n : 5]; })),
@@ -189,7 +240,7 @@ function renderWeek() {
 
 function render() {
   $("word").value = S.word;
-  paint(); renderProfiles(); renderAreas(); renderReview(); renderPhotos();
+  paint(); renderProfiles(); renderAreas(); renderReview(); renderPhotos(); renderSteps();
   $("goals").replaceChildren(...S.goals.map((g, i) => {
     const card = el("div", { className: "card" });
     if (g.img) card.append(el("img", { src: g.img, alt: g.title }));
@@ -214,6 +265,47 @@ function render() {
   renderWeek();
 }
 
+function renderSteps() {
+  document.querySelectorAll("[data-step]").forEach(e => e.hidden = Number(e.dataset.step) > S.step);
+  document.querySelectorAll(".next").forEach(btn => btn.hidden = S.step >= Number(btn.dataset.to));
+}
+// Plantilla que se propone según el área peor calificada
+const SUGERIDA = { Salud: "Salud", Dinero: "Ahorrar", Trabajo: "Crecer en mi trabajo", Pareja: "Pareja", Familia: "Familia", Amistades: "Amistades", Crecimiento: "Proyecto personal", "Diversión": "Viajes", Hogar: "Hogar", Espiritualidad: "Espiritualidad" };
+function suggest() {
+  const low = CONTENIDO.areas.reduce((m, a) => S.wheel[a] < S.wheel[m] ? a : m);
+  const opt = [...$("tpl").options].find(o => o.textContent === SUGERIDA[low]);
+  if (opt) $("tpl").value = opt.value;
+}
+function shareImage() {
+  const W = 1080, H = 1920, c = el("canvas", { width: W, height: H }), x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, S.color); g.addColorStop(1, "#14061f");
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#fff"; x.textAlign = "center";
+  const line = (t, y, size, weight = 700) => { x.font = `${weight} ${size}px system-ui,sans-serif`; x.fillText(t, W / 2, y, W - 100); };
+  line("Mi palabra para 2027", 210, 48, 400);
+  line(S.word || "Mi futuro", 360, 130, 800);
+  const n = CONTENIDO.areas.length, cy = 900;
+  const at = (i, r) => { const a = i / n * 2 * Math.PI - Math.PI / 2; return [W / 2 + Math.cos(a) * r, cy + Math.sin(a) * r]; };
+  x.strokeStyle = "#ffffff55"; x.lineWidth = 3;
+  [85, 170, 255, 340].forEach(r => { x.beginPath(); x.arc(W / 2, cy, r, 0, 7); x.stroke(); });
+  x.beginPath(); CONTENIDO.areas.forEach((a, i) => x.lineTo(...at(i, S.wheel[a] * 34))); x.closePath();
+  x.fillStyle = "#ffffff66"; x.fill(); x.strokeStyle = "#fff"; x.lineWidth = 6; x.stroke();
+  x.fillStyle = "#fff"; x.font = "600 30px system-ui,sans-serif";
+  CONTENIDO.areas.forEach((a, i) => { const [px, py] = at(i, 405); x.fillText(a, px, py + 10, 210); });
+  const goal = $("withGoal").checked && S.goals.find(q => q.title);
+  if (goal) { line("Mi primera meta", 1420, 40, 400); line(goal.title, 1490, 56); }
+  line("FuturIA", 1700, 96, 800);
+  line("El futuro que imaginas empieza esta semana.", 1780, 38, 400);
+  c.toBlob(async blob => {
+    const file = new File([blob], "mi-futuria.png", { type: "image/png" });
+    if (navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === "AbortError") return; }
+    }
+    const a = el("a", { href: URL.createObjectURL(blob), download: file.name });
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+}
 function paint() {
   const c = S.color, [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
   const root = document.documentElement.style;
@@ -288,7 +380,7 @@ $("month").onchange = renderReview;
 [0, 1, 2].forEach(j => $("r" + j).oninput = e => { S.reviews[$("month").value][j] = e.target.value; save(); });
 $("addGoal").onclick = () => {
   const p = CONTENIDO.plantillas[$("tpl").value];
-  S.goals.push({ title: p.titulo, img: "", steps: p.pasos.map(t => ({ t, done: false })) }); changed(); showSupport();
+  S.goals.push({ title: p.titulo, img: "", steps: p.pasos.map(t => ({ t, done: false })) }); $("need").textContent = ""; changed();
 };
 $("addHabit").onclick = () => {
   const name = $("habit").value.trim(); if (!name) return;
@@ -320,19 +412,28 @@ $("addPhotos").onchange = e => {
   [...e.target.files].forEach(f => shrink(f, src => S.photos.push({ src, note: "" })));
   e.target.value = "";
 };
-// El buzón usa Netlify Forms: solo funciona con la página publicada en Netlify
-$("box").onsubmit = async e => {
+$("share").onclick = shareImage;
+document.querySelectorAll(".next").forEach(btn => btn.onclick = () => {
+  const to = Number(btn.dataset.to);
+  if (to === 3 && !S.goals.length) { $("need").textContent = "Agrega una meta para continuar."; return; }
+  S.step = to; save(); renderSteps();
+  if (to === 2) suggest();
+  if (to === 4) showSupport();
+  (to === 4 ? document.querySelector("div[data-step]") : $("p" + to)).scrollIntoView();
+});
+// Formularios con Netlify Forms: solo funcionan con la página publicada en Netlify
+document.querySelectorAll("form").forEach(form => form.onsubmit = async e => {
   e.preventDefault();
-  const form = e.target;
+  const status = form.querySelector("[role=status]");
   try {
     const r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(new FormData(form)).toString() });
     if (!r.ok) throw 0;
-    form.reset(); $("boxStatus").textContent = "Sugerencia enviada.";
-  } catch { $("boxStatus").textContent = "No se pudo enviar. Inténtalo más tarde."; }
-};
+    form.reset(); status.textContent = "Recibido. Gracias.";
+  } catch { status.textContent = "No se pudo enviar. Inténtalo más tarde."; }
+});
 
 render();
-if (S.goals.length) showSupport();
+if (S.step === 4 && S.goals.length) showSupport();
 </script>
 </body>
 </html>
