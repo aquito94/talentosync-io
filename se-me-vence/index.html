@@ -21,6 +21,10 @@ form{display:grid;gap:8px}
 .ad{margin-top:10px;background:#f1eafd;border-radius:10px;padding:10px;font-size:.9rem}
 .ad small{display:block;text-transform:uppercase;letter-spacing:.08em;color:#6d5b95}
 footer{font-size:.8rem;color:#6b6580;text-align:center;margin:28px 0}
+.sum{background:#4c1d95;color:#fff;border-radius:16px;padding:16px;margin-top:16px}.sum b{font-size:1.8rem}.sum p{margin:4px 0}
+details{background:#fff;border:1px solid #e4dbf5;border-radius:12px;padding:10px 14px;margin-bottom:8px}summary{cursor:pointer;font-weight:600}
+.on{background:#ede5fd;border-color:#7c3aed}
+textarea{font:inherit;border-radius:10px;border:1px solid #d9ceef;padding:10px}
 </style>
 </head>
 <body>
@@ -33,11 +37,24 @@ footer{font-size:.8rem;color:#6b6580;text-align:center;margin:28px 0}
     <input id="name" maxlength="60" placeholder="Detalle (opcional). Ej.: carro rojo" aria-label="Detalle">
     <label>Fecha en que vence <input type="date" id="date" required></label>
     <label>Se repite <select id="every"><option value="">No se repite</option><option value="M">Cada mes</option><option value="Y">Cada año</option></select></label>
+    <input type="number" id="amount" min="0" step="0.01" inputmode="decimal" placeholder="¿Cuánto pagas? (US$, opcional)" aria-label="Valor en dólares">
     <button class="main">Agregar</button>
   </form>
 
+  <div class="sum" id="sum"></div>
+
   <h2>Lo que viene primero</h2>
   <div id="list"></div>
+  <h2>Aprende en 1 minuto</h2>
+  <details><summary>¿Me sirve esta suscripción?</summary><p>Pregúntate cuándo la usaste por última vez y si la volverías a contratar hoy. Si la respuesta es no, revisa cómo cancelarla antes de la próxima fecha.</p></details>
+  <details><summary>Míralo al año</summary><p>Un pago pequeño pesa distinto cuando lo multiplicas por 12. US$8 al mes son US$96 al año.</p></details>
+  <details><summary>Separa antes de que llegue</summary><p>Divide cada pago anual para 12 y aparta esa parte cada mes.</p></details>
+
+  <h2>¿Necesitas ayuda con un trámite?</h2>
+  <form id="help"><textarea id="need" rows="2" maxlength="300" required placeholder="Ej.: necesito que me orienten para matricular mi auto"></textarea>
+    <button class="main">Pedir ayuda</button>
+    <small>Muchos trámites son personales: un gestor puede orientarte o acompañarte, y algunos exigen que vayas tú o una autorización. Nunca compartas tus claves.</small>
+    <p id="helped" role="status"></p></form>
   <footer>Modelo de demostración. Tus fechas se guardan solo en este navegador.</footer>
 </main>
 <script>
@@ -47,6 +64,18 @@ const ANUNCIOS = { "Seguro del auto": "Cotiza tu renovación con Aseguradora Eje
 
 const KEY = "semevence", $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+let paid = [];
+try { paid = JSON.parse(localStorage.getItem(KEY + "-pagos")).filter(p => /^\d{4}-\d{2}$/.test(p.month) && p.amount > 0); } catch {}
+const money = n => "US$" + n.toFixed(2);
+const thisMonth = () => new Date().toLocaleDateString("sv").slice(0, 7);
+function summary() {
+  const monthly = list => list.reduce((t, i) => t + (i.every === "M" ? i.amount : i.every === "Y" ? i.amount / 12 : 0) || t, 0);
+  const fixed = monthly(items.filter(i => i.amount)), unused = monthly(items.filter(i => i.amount && i.useful === false));
+  const spent = paid.filter(p => p.month === thisMonth()).reduce((t, p) => t + p.amount, 0);
+  $("sum").replaceChildren(el("p", { textContent: "Tus pagos repetidos, al mes" }), el("b", { textContent: money(fixed) }),
+    el("p", { textContent: "Al año: " + money(fixed * 12) }), el("p", { textContent: "Marcado como pagado este mes: " + money(spent) }),
+    el("p", { textContent: unused ? "Dices que no te sirve: " + money(unused * 12) + " al año. ¿Lo cancelas?" : "Marca qué suscripciones no usas y mira cuánto representan." }));
+}
 let items = [];
 try { items = JSON.parse(localStorage.getItem(KEY)).filter(i => TIPOS.includes(i.type) && /^\d{4}-\d{2}-\d{2}$/.test(i.date)); } catch {}
 const save = () => localStorage.setItem(KEY, JSON.stringify(items));
@@ -92,21 +121,30 @@ function render() {
       el("div", { textContent: when + " · " + new Date(i.date + "T00:00").toLocaleDateString("es") }),
       el("div", { className: "row" },
         el("button", { textContent: "Añadir a mi calendario", onclick: () => calendar(i) }),
-        el("button", { textContent: i.every ? "Ya lo pagué o hice" : "Ya lo renové", title: i.every ? "Pasa a la siguiente fecha" : "Quita este recordatorio", onclick: () => { if (i.every) i.date = nextDate(i); else items = items.filter(x => x !== i); save(); render(); } })));
+        el("button", { textContent: i.every ? "Ya lo pagué o hice" : "Ya lo renové", title: i.every ? "Pasa a la siguiente fecha" : "Quita este recordatorio", onclick: () => {
+          if (i.amount) { paid.push({ month: thisMonth(), amount: i.amount }); localStorage.setItem(KEY + "-pagos", JSON.stringify(paid)); }
+          if (i.every) i.date = nextDate(i); else items = items.filter(x => x !== i);
+          save(); render();
+        } })));
+    if (i.amount) card.children[1].append(" · " + money(i.amount));
+    if (i.type === "Suscripción") card.append(el("div", { className: "row" }, "¿Te sirve?",
+      ...[["Sí", true], ["No", false]].map(([t, v]) => el("button", { textContent: t, className: i.useful === v ? "on" : "", ariaPressed: String(i.useful === v), onclick: () => { i.useful = v; save(); render(); } }))));
     if (ANUNCIOS[i.type] && n <= 30) {
       const b = el("button", { textContent: "Quiero cotizar", onclick: () => b.textContent = "Demostración: no se envió ningún dato" });
       card.append(el("div", { className: "ad" }, el("small", { textContent: "Publicidad · ejemplo" }), ANUNCIOS[i.type] + " ", b));
     }
     return card;
   }) : [el("p", { textContent: "Agrega tu primera fecha. Toma menos de un minuto." })]));
+  summary();
 }
 
 $("type").append(...TIPOS.map(t => el("option", { textContent: t })));
 $("form").onsubmit = e => {
   e.preventDefault();
-  items.push({ id: Date.now().toString(36), type: $("type").value, name: $("name").value.trim(), date: $("date").value, every: $("every").value, dom: Number($("date").value.slice(8)) });
+  items.push({ id: Date.now().toString(36), type: $("type").value, name: $("name").value.trim(), date: $("date").value, every: $("every").value, dom: Number($("date").value.slice(8)), amount: Math.max(0, Number($("amount").value) || 0) });
   save(); render(); e.target.reset();
 };
+$("help").onsubmit = e => { e.preventDefault(); e.target.reset(); $("helped").textContent = "Demostración: tu pedido no se envió. Aquí llegaría a un gestor verificado."; };
 render();
 </script>
 </body>
