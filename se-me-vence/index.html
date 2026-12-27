@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Se me vence</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f4fd;color:#1f1b2e;font:16px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:16px}
+header{background:linear-gradient(135deg,#7c3aed,#3b0764);color:#fff;border-radius:20px;padding:28px 20px;text-align:center}
+h1{margin:0;font-size:2.4rem}header p{margin:6px 0 0}
+h2{font-size:1.15rem;color:#4c1d95;margin:28px 0 10px}
+button,input,select{font:inherit;border-radius:10px;border:1px solid #d9ceef;padding:10px 12px;background:#fff;color:inherit}
+button{cursor:pointer}.main{background:#7c3aed;border-color:#7c3aed;color:#fff;font-weight:700}
+form{display:grid;gap:8px}
+.card{background:#fff;border:1px solid #e4dbf5;border-left:6px solid #7c3aed;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.red{border-left-color:#dc2626}.orange{border-left-color:#d97706}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.row button{padding:6px 10px;font-size:.9rem}
+.ad{margin-top:10px;background:#f1eafd;border-radius:10px;padding:10px;font-size:.9rem}
+.ad small{display:block;text-transform:uppercase;letter-spacing:.08em;color:#6d5b95}
+footer{font-size:.8rem;color:#6b6580;text-align:center;margin:28px 0}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Se me vence</h1><p><strong>Que no te cueste plata haberte olvidado.</strong></p></header>
+
+  <h2>¿Qué no puedes olvidar?</h2>
+  <form id="form">
+    <select id="type" aria-label="Tipo"></select>
+    <input id="name" maxlength="60" placeholder="Detalle (opcional). Ej.: carro rojo" aria-label="Detalle">
+    <label>Fecha en que vence <input type="date" id="date" required></label>
+    <button class="main">Agregar</button>
+  </form>
+
+  <h2>Lo que viene primero</h2>
+  <div id="list"></div>
+  <footer>Modelo de demostración. Tus fechas se guardan solo en este navegador.</footer>
+</main>
+<script>
+const TIPOS = ["Matrícula del auto", "Revisión del auto", "Seguro del auto", "Licencia de conducir", "Cédula", "Pasaporte", "Garantía", "Suscripción", "Declaración o permiso del negocio", "Otro"];
+// Espacios de patrocinio de EJEMPLO: aparecen cuando faltan 30 días o menos
+const ANUNCIOS = { "Seguro del auto": "Cotiza tu renovación con Aseguradora Ejemplo", "Revisión del auto": "Agenda tu chequeo en Taller Ejemplo" };
+
+const KEY = "semevence", $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+let items = [];
+try { items = JSON.parse(localStorage.getItem(KEY)).filter(i => TIPOS.includes(i.type) && /^\d{4}-\d{2}-\d{2}$/.test(i.date)); } catch {}
+const save = () => localStorage.setItem(KEY, JSON.stringify(items));
+const days = d => Math.round((new Date(d + "T00:00") - new Date().setHours(0,0,0,0)) / 864e5);
+
+function calendar(i) {
+  const day = d => d.replaceAll("-", "");
+  const next = new Date(i.date + "T12:00Z"); next.setUTCDate(next.getUTCDate() + 1);
+  const title = (i.type + (i.name ? " - " + i.name : "")).replace(/[\\;,]/g, "\\$&").replace(/[\r\n]+/g, " ");
+  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Se me vence//ES","BEGIN:VEVENT",
+    "UID:" + i.id + "@semevence", "DTSTAMP:" + new Date().toISOString().replace(/[-:]|\.\d{3}/g, ""),
+    "DTSTART;VALUE=DATE:" + day(i.date), "DTEND;VALUE=DATE:" + day(next.toISOString().slice(0,10)),
+    "SUMMARY:Vence: " + title,
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Se me vence","TRIGGER:-P15D","END:VALARM",
+    "END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const a = el("a", { href: URL.createObjectURL(new Blob([ics], { type: "text/calendar" })), download: "se-me-vence.ics" });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function render() {
+  items.sort((a, b) => a.date.localeCompare(b.date));
+  $("list").replaceChildren(...(items.length ? items.map(i => {
+    const n = days(i.date);
+    const when = n < 0 ? `Venció hace ${-n} día(s)` : n === 0 ? "Vence hoy" : `Faltan ${n} día(s)`;
+    const card = el("div", { className: "card" + (n <= 7 ? " red" : n <= 30 ? " orange" : "") },
+      el("strong", { textContent: i.type + (i.name ? " · " + i.name : "") }),
+      el("div", { textContent: when + " · " + new Date(i.date + "T00:00").toLocaleDateString("es") }),
+      el("div", { className: "row" },
+        el("button", { textContent: "Añadir a mi calendario", onclick: () => calendar(i) }),
+        el("button", { textContent: "Ya lo renové", title: "Quita este recordatorio", onclick: () => { items = items.filter(x => x !== i); save(); render(); } })));
+    if (ANUNCIOS[i.type] && n <= 30) {
+      const b = el("button", { textContent: "Quiero cotizar", onclick: () => b.textContent = "Demostración: no se envió ningún dato" });
+      card.append(el("div", { className: "ad" }, el("small", { textContent: "Publicidad · ejemplo" }), ANUNCIOS[i.type] + " ", b));
+    }
+    return card;
+  }) : [el("p", { textContent: "Agrega tu primera fecha. Toma menos de un minuto." })]));
+}
+
+$("type").append(...TIPOS.map(t => el("option", { textContent: t })));
+$("form").onsubmit = e => {
+  e.preventDefault();
+  items.push({ id: Date.now().toString(36), type: $("type").value, name: $("name").value.trim(), date: $("date").value });
+  save(); render(); e.target.reset();
+};
+render();
+</script>
+</body>
+</html>
