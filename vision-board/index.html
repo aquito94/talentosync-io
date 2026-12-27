@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Norte 2027 · Tu plan visual</title>
+<style>
+:root{--bg:#f7f4ef;--card:#fff;--ink:#1f2430;--mut:#6b7080;--acc:#3b4cca;--line:#e6e1d8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 160px}
+h1{font-size:2rem;margin:0}h2{margin:32px 0 12px;font-size:1.2rem}
+.mut{color:var(--mut);margin:4px 0}
+input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;min-width:0}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:8px 14px;text-decoration:none;display:inline-block}
+.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+#word{width:100%;font-size:2.4rem;font-weight:700;text-align:center;border:2px dashed var(--line);background:transparent}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;break-inside:avoid}
+.card img{width:100%;height:170px;object-fit:cover;border-radius:10px}
+.card>input{width:100%;margin:8px 0;font-weight:600}
+.step{display:flex;gap:6px;align-items:center;margin:4px 0}.step input[type=text]{flex:1}
+.x{border:0;background:none;color:var(--mut);padding:4px 8px}
+#week li{margin:4px 0}
+.days label{font-size:.75rem;display:inline-flex;flex-direction:column;align-items:center;width:28px}
+#support{position:fixed;left:12px;right:12px;bottom:12px;max-width:720px;margin:auto;background:var(--ink);color:#fff;border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;box-shadow:0 8px 30px #0003}
+#support p{margin:0;flex:1 1 260px}
+#support[hidden]{display:none}
+@media print{#support,.noprint,button{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Norte 2027</h1>
+  <p class="mut">Tu año en una página. Todo se guarda solo en este navegador.</p>
+  <h2>Mi palabra del año</h2>
+  <input id="word" maxlength="30" aria-label="Palabra del año">
+  <div class="row noprint" id="words"></div>
+
+  <h2>Mis metas</h2>
+  <div class="row noprint"><select id="tpl" aria-label="Plantilla de meta"></select><button class="primary" id="addGoal">Agregar meta</button></div>
+  <div class="grid" id="goals" style="margin-top:12px"></div>
+
+  <h2>Esta semana</h2>
+  <ul id="week"></ul>
+
+  <h2>Mis hábitos</h2>
+  <div class="row noprint"><input id="habit" placeholder="Nuevo hábito" maxlength="60"><button id="addHabit">Agregar</button></div>
+  <div id="habits"></div>
+
+  <h2 class="noprint">Mi tablero</h2>
+  <div class="row noprint">
+    <button onclick="print()">Imprimir o guardar PDF</button>
+    <button id="export">Descargar respaldo</button>
+    <label class="btn">Restaurar respaldo<input type="file" id="import" accept="application/json" hidden></label>
+    <button id="openSupport">Apoyar la plataforma</button>
+  </div>
+</main>
+
+<aside id="support" hidden>
+  <p id="supportText"></p>
+  <a class="btn primary" id="supportLink" target="_blank" rel="noopener">Quiero apoyar</a>
+  <button id="later">Ahora no</button>
+</aside>
+
+<script>
+/* ===== CONTENIDO: edita SOLO este bloque para alimentar la plataforma ===== */
+const CONTENIDO = {
+  apoyo: {
+    mensaje: "Esta herramienta es gratis. Si te sirve, apóyanos con un aporte para mantenerla y sumar plantillas.",
+    enlace: "" // pega aquí tu link de pago (https://...). Vacío = no se muestra el botón.
+  },
+  palabras: ["Enfoque", "Libertad", "Constancia", "Crecimiento", "Calma"],
+  plantillas: [
+    { nombre: "Meta en blanco", titulo: "", pasos: [""] },
+    { nombre: "Conseguir nuevos clientes", titulo: "Cerrar 3 clientes nuevos", pasos: ["Definir cliente ideal", "Listar 30 prospectos", "Contactar 10 por semana", "Agendar 4 reuniones al mes"] },
+    { nombre: "Ahorrar", titulo: "Crear mi fondo de emergencia", pasos: ["Calcular 3 meses de gastos", "Abrir cuenta separada", "Programar ahorro automático"] },
+    { nombre: "Salud", titulo: "Moverme 3 veces por semana", pasos: ["Elegir actividad", "Bloquear 3 horarios", "Completar la primera semana"] }
+  ]
+};
+/* ===== FIN DEL CONTENIDO ===== */
+
+const KEY = "norte2027", $ = id => document.getElementById(id);
+const txt = v => typeof v === "string" ? v : "";
+const arr = v => Array.isArray(v) ? v : [];
+// Todo dato guardado o importado pasa por aquí
+const clean = d => ({
+  word: txt(d?.word),
+  goals: arr(d?.goals).map(g => ({ title: txt(g?.title), img: txt(g?.img).startsWith("data:image/") ? g.img : "",
+    steps: arr(g?.steps).map(s => ({ t: txt(s?.t), done: !!s?.done })) })),
+  habits: arr(d?.habits).map(h => ({ name: txt(h?.name), days: Array.from({length:7}, (_, i) => !!arr(h?.days)[i]) })),
+  week: txt(d?.week)
+});
+const monday = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.toLocaleDateString("sv"); };
+let S;
+try { S = clean(JSON.parse(localStorage.getItem(KEY))); } catch { S = clean(); }
+if (S.week !== monday()) { S.habits.forEach(h => h.days.fill(false)); S.week = monday(); }
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch { alert("No hay espacio para guardar. Descarga un respaldo o quita una foto."); }
+}
+function el(tag, props = {}, ...kids) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids); return e;
+}
+const changed = () => { save(); render(); };
+
+function renderWeek() {
+  const next = S.goals.map(g => [g.title, g.steps.find(s => !s.done && s.t)]).filter(x => x[1]);
+  $("week").replaceChildren(...(next.length
+    ? next.map(([t, s]) => el("li", {}, el("strong", { textContent: s.t }), ` · ${t || "Meta sin nombre"}`))
+    : [el("li", { textContent: "Agrega una meta con pasos y aquí verás qué hacer esta semana." })]));
+}
+
+function render() {
+  $("word").value = S.word;
+  $("goals").replaceChildren(...S.goals.map((g, i) => {
+    const card = el("div", { className: "card" });
+    if (g.img) card.append(el("img", { src: g.img, alt: g.title }));
+    const file = el("input", { type: "file", accept: "image/*", hidden: true, onchange: e => photo(g, e.target.files[0]) });
+    card.append(
+      el("input", { value: g.title, placeholder: "Mi meta", ariaLabel: "Meta", oninput: e => { g.title = e.target.value; save(); renderWeek(); } }),
+      ...g.steps.map((s, j) => el("div", { className: "step" },
+        el("input", { type: "checkbox", checked: s.done, ariaLabel: "Hecho", onchange: e => { s.done = e.target.checked; changed(); } }),
+        el("input", { type: "text", value: s.t, placeholder: "Paso", oninput: e => { s.t = e.target.value; save(); renderWeek(); } }),
+        el("button", { className: "x", textContent: "✕", title: "Quitar paso", onclick: () => { g.steps.splice(j, 1); changed(); } }))),
+      el("div", { className: "row noprint" },
+        el("button", { textContent: "+ Paso", onclick: () => { g.steps.push({ t: "", done: false }); changed(); } }),
+        el("label", { className: "btn" }, "Foto", file),
+        el("button", { className: "x", textContent: "Eliminar", onclick: () => { if (confirm("¿Eliminar esta meta?")) { S.goals.splice(i, 1); changed(); } } })));
+    return card;
+  }));
+  $("habits").replaceChildren(...S.habits.map((h, i) => el("div", { className: "card row", style: "margin-top:8px" },
+    el("strong", { textContent: h.name, style: "flex:1" }),
+    el("span", { className: "days" }, ...["L","M","X","J","V","S","D"].map((d, j) =>
+      el("label", {}, d, el("input", { type: "checkbox", checked: h.days[j], onchange: e => { h.days[j] = e.target.checked; save(); } })))),
+    el("button", { className: "x", textContent: "✕", title: "Quitar hábito", onclick: () => { S.habits.splice(i, 1); changed(); } }))));
+  renderWeek();
+}
+
+function photo(goal, f) {
+  if (!f) return;
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => {
+    const k = Math.min(1, 800 / Math.max(img.width, img.height));
+    const c = el("canvas", { width: img.width * k, height: img.height * k });
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    goal.img = c.toDataURL("image/jpeg", .8);
+    URL.revokeObjectURL(url); changed();
+  };
+  img.onerror = () => alert("No se pudo leer la imagen. Usa JPG o PNG.");
+  img.src = url;
+}
+
+$("word").oninput = e => { S.word = e.target.value; save(); };
+$("words").append(...CONTENIDO.palabras.map(w => el("button", { textContent: w, onclick: () => { S.word = w; changed(); } })));
+$("tpl").append(...CONTENIDO.plantillas.map((p, i) => el("option", { value: i, textContent: p.nombre })));
+$("addGoal").onclick = () => {
+  const p = CONTENIDO.plantillas[$("tpl").value];
+  S.goals.push({ title: p.titulo, img: "", steps: p.pasos.map(t => ({ t, done: false })) }); changed(); showSupport();
+};
+$("addHabit").onclick = () => {
+  const name = $("habit").value.trim(); if (!name) return;
+  S.habits.push({ name, days: Array(7).fill(false) }); $("habit").value = ""; changed();
+};
+$("export").onclick = () => {
+  const a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(S)], { type: "application/json" })), download: "mi-norte-2027.json" });
+  a.click(); URL.revokeObjectURL(a.href);
+};
+$("import").onchange = async e => {
+  try {
+    const data = JSON.parse(await e.target.files[0].text());
+    if (!Array.isArray(data.goals)) throw 0;
+    if (confirm("Esto reemplaza tu tablero actual. ¿Continuar?")) { S = clean(data); changed(); }
+  } catch { alert("Ese archivo no es un respaldo válido."); }
+  e.target.value = "";
+};
+
+// Mensaje de apoyo: aparece tras usar la herramienta; "Ahora no" lo oculta 7 días
+$("supportText").textContent = CONTENIDO.apoyo.mensaje;
+if (/^https:\/\//.test(CONTENIDO.apoyo.enlace)) $("supportLink").href = CONTENIDO.apoyo.enlace; else $("supportLink").hidden = true;
+function showSupport(force) {
+  if (force || Date.now() > Number(localStorage.getItem(KEY + "-apoyo") || 0)) $("support").hidden = false;
+}
+$("openSupport").onclick = () => showSupport(true);
+$("later").onclick = () => { localStorage.setItem(KEY + "-apoyo", Date.now() + 7 * 864e5); $("support").hidden = true; };
+
+render();
+if (S.goals.length) showSupport();
+</script>
+</body>
+</html>
