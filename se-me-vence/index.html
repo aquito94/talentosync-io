@@ -48,6 +48,7 @@ nav button{flex:1;max-width:130px;border:0;background:none;display:flex;flex-dir
 nav button span{font-size:1.35rem;padding:2px 16px;border-radius:99px}
 nav button[aria-current=page]{color:var(--v)}nav button[aria-current=page] span{background:#ede5fd}
 .note{font-size:.8rem;color:var(--mut);text-align:center}
+a.btn{background:var(--v);color:#fff;text-decoration:none;font-weight:700;border-radius:99px;padding:10px 18px}a.btn[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -84,11 +85,16 @@ nav button[aria-current=page]{color:var(--v)}nav button[aria-current=page] span{
   </div>
 
   <div class="view" id="v-ayuda" hidden>
-    <h2>¿Te trabaste con un trámite?</h2>
+    <h2>No tienes que resolverlo sola o solo</h2>
     <form id="help" class="card"><textarea id="need" rows="3" maxlength="300" required placeholder="Ej.: necesito que me orienten para matricular mi auto" aria-label="Qué necesitas"></textarea>
-      <button class="main">Pedir ayuda</button>
+      <button class="main">Pedir ayuda por WhatsApp</button>
       <p class="meta">Muchos trámites son personales: un gestor puede orientarte o acompañarte, y algunos exigen que vayas tú o una autorización. Nunca compartas tus claves.</p>
       <p id="helped" role="status"></p></form>
+    <div class="card"><div class="head"><div class="ico" aria-hidden="true">🤝</div><div><strong>Grupo de apoyo</strong><div class="meta">Comparte cómo hiciste un trámite y pregunta a otras personas.</div></div></div>
+      <div class="row"><a class="btn" id="group" target="_blank" rel="noopener">Entrar al grupo</a><span class="meta" id="groupSoon">Muy pronto.</span></div>
+      <p class="meta">En el grupo, tu número queda visible. No publiques cédulas, claves ni datos bancarios.</p></div>
+    <div class="card"><div class="head"><div class="ico" aria-hidden="true">💜</div><div><strong>¿Conoces a alguien que siempre se olvida?</strong><div class="meta">Recomiéndale Se me vence.</div></div></div>
+      <div class="row"><button id="share">Recomendar</button><span class="meta" id="shared" role="status"></span></div></div>
   </div>
   <p class="note">Modelo de demostración. Tus datos se guardan solo en este navegador.</p>
 </main>
@@ -103,6 +109,8 @@ const TIPOS = ["Matrícula del auto", "Revisión del auto", "Seguro del auto", "
 // Espacios de patrocinio de EJEMPLO: aparecen cuando faltan 30 días o menos
 const ANUNCIOS = { "Seguro del auto": "Cotiza tu renovación con Aseguradora Ejemplo", "Revisión del auto": "Agenda tu chequeo en Taller Ejemplo" };
 
+// EDITA: tu número de soporte (formato 5939XXXXXXXX) y el enlace de invitación del grupo
+const CONTACTO = { whatsapp: "", grupo: "" };
 const ICONOS = ["🚗", "🔧", "🛡️", "🪪", "🆔", "🛂", "📦", "🔁", "💡", "🚿", "📶", "🏠", "💳", "🧾", "🏪", "📄", "📌"];
 let demo = false, real = null;
 const KEY = "semevence", $ = id => document.getElementById(id);
@@ -226,7 +234,20 @@ $("form").onsubmit = e => {
 function leaveDemo() { if (!demo) return; ({ items, paid } = real); demo = false; }
 $("exitDemo").onclick = () => { leaveDemo(); render(); };
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.v));
-$("help").onsubmit = e => { e.preventDefault(); e.target.reset(); $("helped").textContent = "Demostración: tu pedido no se envió. Aquí llegaría a un gestor verificado."; };
+$("help").onsubmit = e => {
+  e.preventDefault();
+  if (!/^\d{10,15}$/.test(CONTACTO.whatsapp)) { $("helped").textContent = "La ayuda por WhatsApp estará disponible muy pronto. Tu mensaje no se envió."; return; }
+  window.open("https://wa.me/" + CONTACTO.whatsapp + "?text=" + encodeURIComponent("Hola, necesito ayuda: " + $("need").value), "_blank", "noopener");
+  $("helped").textContent = "Termina el envío en WhatsApp.";
+};
+if (/^https:\/\/chat\.whatsapp\.com\//.test(CONTACTO.grupo)) { $("group").href = CONTACTO.grupo; $("groupSoon").hidden = true; } else $("group").hidden = true;
+$("share").onclick = async () => {
+  const text = "Estoy usando Se me vence para no olvidar pagos ni trámites.", url = location.protocol.startsWith("http") ? location.href : "";
+  try {
+    if (navigator.share) await navigator.share({ text, ...(url && { url }) });
+    else { await navigator.clipboard.writeText((text + " " + url).trim()); $("shared").textContent = "Mensaje copiado."; }
+  } catch {}
+};
 render();
 go("hoy");
 </script>
