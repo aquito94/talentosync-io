@@ -1,5 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Al Día">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Ponte Pilas">
 <rect width="64" height="64" rx="18" fill="#fff7ed"/>
-<circle cx="32" cy="34" r="19" fill="#fb7a5c"/>
-<path d="M23 34l7 7 19-21" fill="none" stroke="#0f4c5c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="24" y="8" width="16" height="7" rx="3" fill="#0b3a47"/>
+<rect x="15" y="13" width="34" height="43" rx="10" fill="#0b3a47"/>
+<path d="M35 19L22 37h9l-3 14 15-20h-10z" fill="#fb7a5c"/>
 </svg>

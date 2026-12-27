@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Al Día · Tu vida en orden, tu mente en paz</title>
+<title>Ponte Pilas · Que no se te vaya la plata</title>
 <style>
 *{box-sizing:border-box}
 :root{--v:#0f6e7c;--d:#0b3a47;--ink:#172b30;--mut:#5f6f73;--line:#ece4d8}
@@ -57,7 +57,7 @@ button,.btn{transition:transform .12s}button:active,.btn:active{transform:scale(
 </head>
 <body>
 <main>
-  <header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#fff7ed"/><circle cx="32" cy="34" r="19" fill="#fb7a5c"/><path d="M23 34l7 7 19-21" fill="none" stroke="#0f4c5c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1>Al Día</h1><p>Tu vida en orden, tu mente en paz.</p></div></header>
+  <header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#fff7ed"/><rect x="24" y="8" width="16" height="7" rx="3" fill="#0b3a47"/><rect x="15" y="13" width="34" height="43" rx="10" fill="#0b3a47"/><path d="M35 19L22 37h9l-3 14 15-20h-10z" fill="#fb7a5c"/></svg><div><h1>¡Ponte Pilas!</h1><p>Que no se te vaya la plata.</p></div></header>
 
   <div class="view" id="v-hoy">
     <section id="today" aria-live="polite"></section>
@@ -79,16 +79,29 @@ button,.btn{transition:transform .12s}button:active,.btn:active{transform:scale(
     </form>
   </div>
 
-  <div class="view" id="v-plata" hidden>
-    <h2>Mi plata</h2>
+  <div class="view" id="v-subs" hidden>
+    <h2>Mis suscripciones</h2>
     <div class="sum" id="sum"></div>
+    <div id="subs" style="margin-top:14px"></div>
+    <h2>Agrega la que pagas</h2>
+    <div class="tiles" id="services"></div>
+    <form id="subForm" class="card" hidden style="margin-top:12px">
+      <strong id="subChosen"></strong>
+      <input id="subName" maxlength="40" placeholder="Nombre del servicio" aria-label="Nombre del servicio">
+      <label>Cuánto pagas al mes, en US$<input type="number" id="subAmount" min="0.01" step="0.01" inputmode="decimal" required></label>
+      <label>Próximo cobro<input type="date" id="subDate" required></label>
+      <button class="main">Guardar suscripción</button>
+    </form>
     <h2>Aprende en 1 minuto</h2>
-    <details><summary>¿Me sirve esta suscripción?</summary><p>Piensa cuándo la usaste por última vez y si la volverías a contratar hoy. Si la respuesta es no, revisa cómo cancelarla antes de la próxima fecha.</p></details>
-    <details><summary>Míralo al año</summary><p>Un pago pequeño pesa distinto al multiplicarlo por 12. US$8 al mes son US$96 al año.</p></details>
+    <details><summary>¿Me sirve esta suscripción?</summary><p>Piensa cuándo la usaste por última vez y si la volverías a contratar hoy.</p></details>
+    <details><summary>Míralo al año</summary><p>US$8 al mes son US$96 al año.</p></details>
     <details><summary>Separa antes de que llegue</summary><p>Divide cada pago anual para 12 y aparta esa parte cada mes.</p></details>
   </div>
 
   <div class="view" id="v-ayuda" hidden>
+    <h2>Quién te puede ayudar</h2>
+    <div id="brands"></div>
+    <p class="note">¿Tienes un negocio? Aquí puede aparecer tu servicio.</p>
     <h2>No tienes que resolverlo sola o solo</h2>
     <form id="help" class="card"><textarea id="need" rows="3" maxlength="300" required placeholder="Ej.: necesito que me orienten para matricular mi auto" aria-label="Qué necesitas"></textarea>
       <button class="main">Pedir ayuda por WhatsApp</button>
@@ -97,7 +110,7 @@ button,.btn{transition:transform .12s}button:active,.btn:active{transform:scale(
     <div class="card"><div class="head"><div class="ico" aria-hidden="true">🤝</div><div><strong>Grupo de apoyo</strong><div class="meta">Comparte cómo hiciste un trámite y pregunta a otras personas.</div></div></div>
       <div class="row"><a class="btn" id="group" target="_blank" rel="noopener">Entrar al grupo</a><span class="meta" id="groupSoon">Muy pronto.</span></div>
       <p class="meta">En el grupo, tu número queda visible. No publiques cédulas, claves ni datos bancarios.</p></div>
-    <div class="card"><div class="head"><div class="ico" aria-hidden="true">💜</div><div><strong>¿Conoces a alguien que siempre se olvida?</strong><div class="meta">Recomiéndale Al Día.</div></div></div>
+    <div class="card"><div class="head"><div class="ico" aria-hidden="true">💜</div><div><strong>¿Conoces a alguien que siempre se olvida?</strong><div class="meta">Recomiéndale Ponte Pilas.</div></div></div>
       <div class="row"><button id="share">Recomendar</button><span class="meta" id="shared" role="status"></span></div></div>
   </div>
   <p class="note">Modelo de demostración. Tus datos se guardan solo en este navegador.</p>
@@ -105,9 +118,10 @@ button,.btn{transition:transform .12s}button:active,.btn:active{transform:scale(
 <div id="toast" role="status"></div>
 <nav aria-label="Secciones">
   <button data-v="hoy"><span aria-hidden="true">🏠</span>Hoy</button>
+  <button data-v="subs"><span aria-hidden="true">🔁</span>Suscripciones</button>
   <button data-v="add"><span aria-hidden="true">➕</span>Agregar</button>
-  <button data-v="plata"><span aria-hidden="true">💰</span>Mi plata</button>
-  <button data-v="ayuda"><span aria-hidden="true">🙋</span>Ayuda</button>
+  
+  <button data-v="ayuda"><span aria-hidden="true">🤝</span>Servicios</button>
 </nav>
 <script>
 const TIPOS = ["Matrícula del auto", "Revisión del auto", "Seguro del auto", "Licencia de conducir", "Cédula", "Pasaporte", "Garantía", "Suscripción", "Luz", "Agua", "Internet o teléfono", "Arriendo", "Tarjeta o préstamo", "Declaración SRI", "Patente municipal", "Otro permiso o documento", "Otro"];
@@ -125,19 +139,19 @@ try { paid = JSON.parse(localStorage.getItem(KEY + "-pagos")).filter(p => /^\d{4
 const money = n => "US$" + n.toFixed(2);
 const thisMonth = () => new Date().toLocaleDateString("sv").slice(0, 7);
 function summary() {
-  const monthly = list => list.reduce((t, i) => t + (i.every === "M" ? i.amount : i.every === "Y" ? i.amount / 12 : 0) || t, 0);
-  const fixed = monthly(items.filter(i => i.amount)), unused = monthly(items.filter(i => i.amount && i.useful === false));
+  const monthly = list => list.reduce((t, i) => t + (i.every === "M" ? i.amount : i.every === "Y" ? i.amount / 12 : 0), 0);
+  const fixed = monthly(items.filter(i => i.amount)), unused = monthly(items.filter(i => i.amount && i.type === "Suscripción" && !uses(i)));
   const spent = paid.filter(p => p.month === thisMonth()).reduce((t, p) => t + p.amount, 0);
-  $("sum").replaceChildren(el("p", { textContent: "Tus pagos repetidos, al mes" }), el("b", { textContent: money(fixed) }),
+  $("sum").replaceChildren(el("p", { textContent: "Entre suscripciones y pagos repetidos, al mes" }), el("b", { textContent: money(fixed) }),
     el("p", { textContent: "Al año: " + money(fixed * 12) }), el("p", { textContent: "Marcado como pagado este mes: " + money(spent) }),
-    el("p", { textContent: unused ? "Dices que no te sirve: " + money(unused * 12) + " al año. ¿Lo cancelas?" : "Marca qué suscripciones no usas y mira cuánto representan." }));
+    el("p", { textContent: unused ? "Ojo: lo que aún no usas este mes suma " + money(unused * 12) + " al año." : "Toca +1 cada vez que uses una suscripción." }));
 }
 // La respuesta del día: lo más urgente, en una frase
 function today() {
   const i = items[0], n = i && days(i.date);
-  const [color, icon, label] = !i ? ["#0f6e7c", "?", "EMPIEZA AQUÍ"] : n < 0 ? ["#b91c1c", "!", "VENCIDO"] : n <= 7 ? ["#dc2626", "!", "URGENTE"] : n <= 30 ? ["#b45309", "!", "ATENCIÓN"] : ["#15803d", "✓", "AL DÍA"];
+  const [color, icon, label] = !i ? ["#0f6e7c", "?", "EMPIEZA AQUÍ"] : n < 0 ? ["#b91c1c", "!", "¡CHUTA!"] : n <= 7 ? ["#dc2626", "!", "¡PILAS!"] : n <= 30 ? ["#b45309", "!", "OJO"] : ["#15803d", "✓", "FRESCO"];
   const name = i && i.type + (i.name ? " (" + i.name + ")" : "");
-  const title = !i ? "¿Qué se te está por vencer?" : n < 0 ? `${name} venció hace ${-n} día(s)` : n === 0 ? `${name} vence hoy` : n <= 30 ? `${name} vence en ${n} día(s)` : "Nada vence en los próximos 30 días";
+  const title = !i ? "¿Qué se te está por vencer?" : n < 0 ? `Se te pasó: ${name} venció hace ${-n} día(s)` : n === 0 ? `${name} vence hoy` : n <= 30 ? `${name} vence en ${n} día(s)` : "No tienes nada urgente";
   const todo = !i ? "Anótalo una vez y ve qué toca primero." : n < 0 ? "Revisa hoy si hay recargo y ponte al día." : n <= 7 ? "Hazlo hoy o aparta la hora ahora." : n <= 30 ? "Reúne lo que necesitas y elige el día." : `Lo siguiente: ${name}, en ${n} días.`;
   $("today").style.setProperty("--s", color);
   $("today").replaceChildren(el("div", { className: "dot", textContent: icon, ariaHidden: "true" }), el("small", { textContent: label }), el("strong", { textContent: title }), el("p", { textContent: todo }),
@@ -147,22 +161,40 @@ function today() {
 }
 let timer;
 function cheer() {
-  $("toast").textContent = "🎉 ¡Listo! Una preocupación menos.";
+  $("toast").textContent = "🎉 ¡De una! Un pendiente menos.";
   $("toast").classList.add("show");
   clearTimeout(timer); timer = setTimeout(() => $("toast").classList.remove("show"), 2500);
+}
+const uses = i => i.uses?.month === thisMonth() ? i.uses.n : 0;
+function renderSubs() {
+  const subs = items.filter(i => i.type === "Suscripción");
+  $("subs").replaceChildren(...(subs.length ? subs.map(i => {
+    const n = uses(i), month = i.every === "Y" ? i.amount / 12 : i.amount, each = n ? month / n : 0;
+    const [css, tag] = !n ? [" red", "Sin usar"] : each > 2 ? [" orange", "Revisar"] : ["", "Te sirve"];
+    const set = k => { i.uses = { month: thisMonth(), n: Math.max(0, k) }; save(); render(); };
+    return el("div", { className: "card" + css },
+      el("div", { className: "head" }, el("div", { className: "ico", textContent: "🔁", ariaHidden: "true" }),
+        el("div", {}, el("strong", { textContent: i.name || "Suscripción" }), el("div", { className: "meta", textContent: money(month) + " al mes" })),
+        el("span", { className: "pill", textContent: tag })),
+      el("p", { textContent: n ? `${n} uso(s) este mes: cada uno te sale en ${money(each)}` : "Este mes todavía no la usas." }),
+      el("div", { className: "row" }, el("button", { textContent: "+1 la usé", onclick: () => set(n + 1) }),
+        el("button", { textContent: "−1", ariaLabel: "Quitar un uso", disabled: !n, onclick: () => set(n - 1) }),
+        el("button", { textContent: "Ya la cancelé", onclick: () => { if (confirm("¿Quitar esta suscripción?")) { items = items.filter(x => x !== i); save(); render(); cheer(); } } })));
+  }) : [el("p", { className: "note", textContent: "Todavía no anotas ninguna." })]));
 }
 function go(view) {
   document.querySelectorAll(".view").forEach(v => v.hidden = v.id !== "v-" + view);
   document.querySelectorAll("nav button").forEach(b => b.dataset.v === view ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   if (view === "add") $("form").hidden = true;
+  if (view === "subs") $("subForm").hidden = true;
   scrollTo(0, 0);
 }
 // El ejemplo vive solo en memoria: no toca los datos guardados
 function showDemo() {
   const at = d => new Date(Date.now() + d * 864e5).toLocaleDateString("sv");
-  const make = (type, d, every, amount, useful) => ({ id: type, type, name: "", date: at(d), every, dom: Number(at(d).slice(8)), amount, useful });
+  const make = (type, d, every, amount, name = "", n = 0) => ({ id: type + name, type, name, date: at(d), every, dom: Number(at(d).slice(8)), amount, uses: { month: thisMonth(), n } });
   real = { items, paid }; demo = true; paid = [];
-  items = [make("Matrícula del auto", 6, "Y", 0), make("Suscripción", 12, "M", 8, false), make("Internet o teléfono", 18, "M", 25), make("Seguro del auto", 24, "Y", 600), make("Cédula", 140, "", 0)];
+  items = [make("Matrícula del auto", 6, "Y", 0), make("Suscripción", 12, "M", 8.99, "Netflix", 2), make("Suscripción", 15, "M", 6.99, "Spotify", 25), make("Suscripción", 20, "M", 11.49, "Disney+"), make("Internet o teléfono", 18, "M", 25), make("Seguro del auto", 24, "Y", 600), make("Cédula", 140, "", 0)];
   render();
 }
 let items = [];
@@ -181,14 +213,14 @@ function rule(i) {
   const freq = "RRULE:FREQ=" + (i.every === "Y" ? "YEARLY" : "MONTHLY") + month;
   return [i.dom > 28 ? freq + ";BYMONTHDAY=" + Array.from({ length: i.dom - 27 }, (_, k) => 28 + k) + ";BYSETPOS=-1" : freq];
 }
-const alarm = when => ["BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Al Día", "TRIGGER:" + when, "END:VALARM"];
+const alarm = when => ["BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Ponte Pilas", "TRIGGER:" + when, "END:VALARM"];
 const days = d => Math.round((new Date(d + "T00:00") - new Date().setHours(0,0,0,0)) / 864e5);
 
 function calendar(i) {
   const day = d => d.replaceAll("-", "");
   const next = new Date(i.date + "T12:00Z"); next.setUTCDate(next.getUTCDate() + 1);
   const title = (i.type + (i.name ? " - " + i.name : "")).replace(/[\\;,]/g, "\\$&").replace(/[\r\n]+/g, " ");
-  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Al Dia//ES","BEGIN:VEVENT",
+  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Ponte Pilas//ES","BEGIN:VEVENT",
     "UID:" + i.id + "@semevence", "DTSTAMP:" + new Date().toISOString().replace(/[-:]|\.\d{3}/g, ""),
     "DTSTART;VALUE=DATE:" + day(i.date), "DTEND;VALUE=DATE:" + day(next.toISOString().slice(0,10)),
     "SUMMARY:Vence: " + title,
@@ -218,8 +250,6 @@ function render() {
           if (i.every) i.date = nextDate(i); else items = items.filter(x => x !== i);
           save(); render(); cheer();
         } })));
-    if (i.type === "Suscripción") card.append(el("div", { className: "row" }, "¿Te sirve?",
-      ...[["Sí", true], ["No", false]].map(([t, v]) => el("button", { textContent: t, className: i.useful === v ? "on" : "", ariaPressed: String(i.useful === v), onclick: () => { i.useful = v; save(); render(); } }))));
     if (ANUNCIOS[i.type] && n <= 30) {
       const b = el("button", { textContent: "Quiero cotizar", onclick: () => b.textContent = "Demostración: no se envió ningún dato" });
       card.append(el("div", { className: "ad" }, el("small", { textContent: "Publicidad · ejemplo" }), ANUNCIOS[i.type] + " ", b));
@@ -227,6 +257,7 @@ function render() {
     return card;
   }) : []));
   summary();
+  renderSubs();
   today();
 }
 
@@ -236,6 +267,22 @@ $("tiles").append(...TIPOS.map((t, k) => el("button", { onclick: () => {
   $("every").value = ["Suscripción", "Luz", "Agua", "Internet o teléfono", "Arriendo", "Tarjeta o préstamo"].includes(t) ? "M" : "";
   $("form").scrollIntoView({ behavior: "smooth" });
 } }, el("span", { textContent: ICONOS[k], ariaHidden: "true" }), t)));
+const SERVICIOS = ["Netflix", "Disney+", "HBO Max", "Prime Video", "YouTube Premium", "Spotify", "Paramount+", "Apple TV", "Claro Video", "Gimnasio", "iCloud o Google One", "Otra"];
+$("services").append(...SERVICIOS.map(t => el("button", { onclick: () => {
+  $("subChosen").textContent = t; $("subName").value = t === "Otra" ? "" : t; $("subName").hidden = t !== "Otra";
+  $("subForm").hidden = false; $("subForm").scrollIntoView({ behavior: "smooth" });
+} }, t)));
+$("subForm").onsubmit = e => {
+  e.preventDefault();
+  if (demo) leaveDemo();
+  const date = $("subDate").value;
+  items.push({ id: Date.now().toString(36), type: "Suscripción", name: $("subName").value.trim() || "Suscripción", date, every: "M", dom: Number(date.slice(8)), amount: Number($("subAmount").value) });
+  save(); render(); e.target.reset(); e.target.hidden = true; scrollTo(0, 0);
+};
+// Espacios de publicidad de EJEMPLO
+$("brands").append(...[["🚗", "Taller Ejemplo", "Chequeo antes de matricular"], ["🛡️", "Broker Ejemplo", "Cotiza tu seguro"], ["📄", "Gestor Ejemplo", "Orientación para tu trámite"], ["📶", "Internet Ejemplo", "Compara tu plan"]].map(([ic, name, text]) =>
+  el("div", { className: "card" }, el("div", { className: "meta", textContent: "PUBLICIDAD · EJEMPLO" }),
+    el("div", { className: "head" }, el("div", { className: "ico", textContent: ic, ariaHidden: "true" }), el("div", {}, el("strong", { textContent: name }), el("div", { className: "meta", textContent: text }))))));
 $("form").onsubmit = e => {
   e.preventDefault();
   if (demo) leaveDemo();
@@ -253,7 +300,7 @@ $("help").onsubmit = e => {
 };
 if (/^https:\/\/chat\.whatsapp\.com\//.test(CONTACTO.grupo)) { $("group").href = CONTACTO.grupo; $("groupSoon").hidden = true; } else $("group").hidden = true;
 $("share").onclick = async () => {
-  const text = "Estoy usando Al Día para no olvidar pagos ni trámites.", url = location.protocol.startsWith("http") ? location.href : "";
+  const text = "Estoy usando Ponte Pilas para no olvidar pagos ni trámites.", url = location.protocol.startsWith("http") ? location.href : "";
   try {
     if (navigator.share) await navigator.share({ text, ...(url && { url }) });
     else { await navigator.clipboard.writeText((text + " " + url).trim()); $("shared").textContent = "Mensaje copiado."; }
