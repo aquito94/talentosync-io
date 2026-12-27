@@ -32,6 +32,7 @@ footer{font-size:.8rem;color:#6b6580;text-align:center;margin:28px 0}
     <select id="type" aria-label="Tipo"></select>
     <input id="name" maxlength="60" placeholder="Detalle (opcional). Ej.: carro rojo" aria-label="Detalle">
     <label>Fecha en que vence <input type="date" id="date" required></label>
+    <label>Se repite <select id="every"><option value="">No se repite</option><option value="M">Cada mes</option><option value="Y">Cada año</option></select></label>
     <button class="main">Agregar</button>
   </form>
 
@@ -40,7 +41,7 @@ footer{font-size:.8rem;color:#6b6580;text-align:center;margin:28px 0}
   <footer>Modelo de demostración. Tus fechas se guardan solo en este navegador.</footer>
 </main>
 <script>
-const TIPOS = ["Matrícula del auto", "Revisión del auto", "Seguro del auto", "Licencia de conducir", "Cédula", "Pasaporte", "Garantía", "Suscripción", "Declaración o permiso del negocio", "Otro"];
+const TIPOS = ["Matrícula del auto", "Revisión del auto", "Seguro del auto", "Licencia de conducir", "Cédula", "Pasaporte", "Garantía", "Suscripción", "Luz", "Agua", "Internet o teléfono", "Arriendo", "Tarjeta o préstamo", "Declaración SRI", "Patente municipal", "Otro permiso o documento", "Otro"];
 // Espacios de patrocinio de EJEMPLO: aparecen cuando faltan 30 días o menos
 const ANUNCIOS = { "Seguro del auto": "Cotiza tu renovación con Aseguradora Ejemplo", "Revisión del auto": "Agenda tu chequeo en Taller Ejemplo" };
 
@@ -49,6 +50,20 @@ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.crea
 let items = [];
 try { items = JSON.parse(localStorage.getItem(KEY)).filter(i => TIPOS.includes(i.type) && /^\d{4}-\d{2}-\d{2}$/.test(i.date)); } catch {}
 const save = () => localStorage.setItem(KEY, JSON.stringify(items));
+// Siguiente fecha de algo que se repite, sin saltarse meses cortos (31 -> último día)
+function nextDate(i) {
+  const [y, m] = i.date.split("-").map(Number);
+  const ny = y + (i.every === "Y" ? 1 : 0), nm = m - 1 + (i.every === "M" ? 1 : 0);
+  const last = new Date(Date.UTC(ny, nm + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(ny, nm, Math.min(i.dom, last))).toISOString().slice(0, 10);
+}
+function rule(i) {
+  if (!i.every) return [];
+  const month = i.every === "Y" ? ";BYMONTH=" + Number(i.date.slice(5, 7)) : "";
+  const freq = "RRULE:FREQ=" + (i.every === "Y" ? "YEARLY" : "MONTHLY") + month;
+  return [i.dom > 28 ? freq + ";BYMONTHDAY=" + Array.from({ length: i.dom - 27 }, (_, k) => 28 + k) + ";BYSETPOS=-1" : freq];
+}
+const alarm = when => ["BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Se me vence", "TRIGGER:" + when, "END:VALARM"];
 const days = d => Math.round((new Date(d + "T00:00") - new Date().setHours(0,0,0,0)) / 864e5);
 
 function calendar(i) {
@@ -59,7 +74,9 @@ function calendar(i) {
     "UID:" + i.id + "@semevence", "DTSTAMP:" + new Date().toISOString().replace(/[-:]|\.\d{3}/g, ""),
     "DTSTART;VALUE=DATE:" + day(i.date), "DTEND;VALUE=DATE:" + day(next.toISOString().slice(0,10)),
     "SUMMARY:Vence: " + title,
-    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Se me vence","TRIGGER:-P15D","END:VALARM",
+    ...rule(i),
+    // 15 días antes, 3 días antes y el mismo día a las 9:00
+    ...alarm("-P15D"), ...alarm("-P3D"), ...alarm("PT9H"),
     "END:VEVENT","END:VCALENDAR"].join("\r\n");
   const a = el("a", { href: URL.createObjectURL(new Blob([ics], { type: "text/calendar" })), download: "se-me-vence.ics" });
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -75,7 +92,7 @@ function render() {
       el("div", { textContent: when + " · " + new Date(i.date + "T00:00").toLocaleDateString("es") }),
       el("div", { className: "row" },
         el("button", { textContent: "Añadir a mi calendario", onclick: () => calendar(i) }),
-        el("button", { textContent: "Ya lo renové", title: "Quita este recordatorio", onclick: () => { items = items.filter(x => x !== i); save(); render(); } })));
+        el("button", { textContent: i.every ? "Ya lo pagué o hice" : "Ya lo renové", title: i.every ? "Pasa a la siguiente fecha" : "Quita este recordatorio", onclick: () => { if (i.every) i.date = nextDate(i); else items = items.filter(x => x !== i); save(); render(); } })));
     if (ANUNCIOS[i.type] && n <= 30) {
       const b = el("button", { textContent: "Quiero cotizar", onclick: () => b.textContent = "Demostración: no se envió ningún dato" });
       card.append(el("div", { className: "ad" }, el("small", { textContent: "Publicidad · ejemplo" }), ANUNCIOS[i.type] + " ", b));
@@ -87,7 +104,7 @@ function render() {
 $("type").append(...TIPOS.map(t => el("option", { textContent: t })));
 $("form").onsubmit = e => {
   e.preventDefault();
-  items.push({ id: Date.now().toString(36), type: $("type").value, name: $("name").value.trim(), date: $("date").value });
+  items.push({ id: Date.now().toString(36), type: $("type").value, name: $("name").value.trim(), date: $("date").value, every: $("every").value, dom: Number($("date").value.slice(8)) });
   save(); render(); e.target.reset();
 };
 render();
