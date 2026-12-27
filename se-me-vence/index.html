@@ -49,11 +49,15 @@ nav button span{font-size:1.35rem;padding:2px 16px;border-radius:99px}
 nav button[aria-current=page]{color:var(--v)}nav button[aria-current=page] span{background:#ede5fd}
 .note{font-size:.8rem;color:var(--mut);text-align:center}
 a.btn{background:var(--v);color:#fff;text-decoration:none;font-weight:700;border-radius:99px;padding:10px 18px}a.btn[hidden]{display:none}
+header{display:flex;gap:14px;align-items:flex-start}.logo{width:54px;height:54px;flex:none}
+button,.btn{transition:transform .12s}button:active,.btn:active{transform:scale(.95)}
+#toast{position:fixed;left:16px;right:16px;bottom:92px;max-width:480px;margin:auto;background:#166534;color:#fff;border-radius:16px;padding:14px;text-align:center;font-weight:700;opacity:0;transform:translateY(16px);transition:.3s;pointer-events:none}
+#toast.show{opacity:1;transform:none}
 </style>
 </head>
 <body>
 <main>
-  <header><h1>Se me vence</h1><p>Que no te cueste plata haberte olvidado.</p></header>
+  <header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect x="6" y="10" width="52" height="48" rx="14" fill="#fff"/><path d="M6 24c0-8 6-14 14-14h24c8 0 14 6 14 14v2H6z" fill="#f59e0b"/><rect x="18" y="4" width="6" height="14" rx="3" fill="#2e1065"/><rect x="40" y="4" width="6" height="14" rx="3" fill="#2e1065"/><path d="M20 41l8 8 17-17" fill="none" stroke="#7c3aed" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1>Se me vence</h1><p>Que no te cueste plata haberte olvidado.</p></div></header>
 
   <div class="view" id="v-hoy">
     <section id="today" aria-live="polite"></section>
@@ -98,6 +102,7 @@ a.btn{background:var(--v);color:#fff;text-decoration:none;font-weight:700;border
   </div>
   <p class="note">Modelo de demostración. Tus datos se guardan solo en este navegador.</p>
 </main>
+<div id="toast" role="status"></div>
 <nav aria-label="Secciones">
   <button data-v="hoy"><span aria-hidden="true">🏠</span>Hoy</button>
   <button data-v="add"><span aria-hidden="true">➕</span>Agregar</button>
@@ -139,6 +144,12 @@ function today() {
     ...(i ? [] : [el("button", { className: "main", textContent: "Agregar mi primera fecha", onclick: () => go("add") }), el("button", { className: "ghost", textContent: "Ver un ejemplo", onclick: showDemo })]));
   $("listTitle").hidden = !i;
   $("demoNote").hidden = !demo;
+}
+let timer;
+function cheer() {
+  $("toast").textContent = "🎉 ¡Listo! Una preocupación menos.";
+  $("toast").classList.add("show");
+  clearTimeout(timer); timer = setTimeout(() => $("toast").classList.remove("show"), 2500);
 }
 function go(view) {
   document.querySelectorAll(".view").forEach(v => v.hidden = v.id !== "v-" + view);
@@ -205,7 +216,7 @@ function render() {
         el("button", { textContent: i.every ? "✓ Ya lo pagué o hice" : "✓ Ya lo renové", onclick: () => {
           if (i.amount) { paid.push({ month: thisMonth(), amount: i.amount }); if (!demo) localStorage.setItem(KEY + "-pagos", JSON.stringify(paid)); }
           if (i.every) i.date = nextDate(i); else items = items.filter(x => x !== i);
-          save(); render();
+          save(); render(); cheer();
         } })));
     if (i.type === "Suscripción") card.append(el("div", { className: "row" }, "¿Te sirve?",
       ...[["Sí", true], ["No", false]].map(([t, v]) => el("button", { textContent: t, className: i.useful === v ? "on" : "", ariaPressed: String(i.useful === v), onclick: () => { i.useful = v; save(); render(); } }))));
