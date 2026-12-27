@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Norte 2027 · Tu plan visual</title>
+<title>FuturIA · El futuro que imaginas empieza esta semana</title>
 <style>
 :root{--acc:#7c3aed;--bg:color-mix(in srgb,var(--acc) 6%,#fff);--card:#fff;--ink:#1f2430;--mut:#6b7080;--line:color-mix(in srgb,var(--acc) 16%,#e8e8ec)}
 *{box-sizing:border-box}
@@ -49,7 +49,7 @@ footer{margin-top:32px;font-size:.85rem;color:var(--mut);text-align:center}
 </head>
 <body>
 <main>
-  <header><h1>Norte 2027</h1><p>Tu vida, tus metas y tus fotos en un solo tablero.</p><p>Todo se guarda solo en este navegador.</p></header>
+  <header><h1 aria-label="FuturIA">Futur<span>IA</span></h1><p><strong>El futuro que imaginas empieza esta semana.</strong></p><p>Todo se guarda solo en este navegador.</p></header>
   <div class="row noprint" style="margin-top:12px"><span>Mi color:</span><span class="row" id="colors"></span><input type="color" id="color" aria-label="Elegir otro color"></div>
 
   <h2 class="noprint">Mi momento de vida</h2>
@@ -104,7 +104,7 @@ footer{margin-top:32px;font-size:.85rem;color:var(--mut);text-align:center}
     <button class="primary">Enviar sugerencia</button>
     <p id="boxStatus" role="status"></p>
   </form>
-  <footer>© 2026 Norte 2027. Todos los derechos reservados.</footer>
+  <footer>© 2026 FuturIA. Todos los derechos reservados.</footer>
 </main>
 
 <aside id="support" hidden>
@@ -295,7 +295,7 @@ $("addHabit").onclick = () => {
   S.habits.push({ name, days: Array(7).fill(false) }); $("habit").value = ""; changed();
 };
 $("export").onclick = () => {
-  const a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(S)], { type: "application/json" })), download: "mi-norte-2027.json" });
+  const a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(S)], { type: "application/json" })), download: "mi-futuria.json" });
   a.click(); URL.revokeObjectURL(a.href);
 };
 $("import").onchange = async e => {
